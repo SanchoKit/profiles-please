@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profiles, Please</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="scanlines"></div>
+    <div id="game-container">
+        <div id="login-screen" class="screen">
+            <h1>PROFILES, PLEASE</h1>
+            <p>Ministry of Admission requires your identification.</p>
+            <a href="/auth/steam" class="button">LOG IN WITH STEAM</a>
+        </div>
+
+        <div id="main-menu" class="screen hidden">
+            <h1>SELECT MODE</h1>
+            <div class="menu-options">
+                <button id="btn-free-mode" class="menu-btn">FREE MODE</button>
+                <div class="mode-desc">Process entrants at your own pace. No penalties.</div>
+                
+                <button id="btn-challenge-mode" class="menu-btn">CHALLENGE MODE</button>
+                <div class="mode-desc">Timed. Spot discrepancies. 3 Strikes = Game Over.</div>
+            </div>
+        </div>
+
+        <div id="game-over-screen" class="screen hidden">
+            <h1>GAME OVER</h1>
+            <div id="final-score">SCORE: 0</div>
+            <button id="btn-return-menu" class="menu-btn">RETURN TO MENU</button>
+        </div>
+
+        <div id="game-screen" class="screen hidden">
+            <div id="hud-bar" class="hidden">
+                <div class="hud-item">TIME: <span id="timer-display">00:00</span></div>
+                <div class="hud-item">SCORE: <span id="score-display">0</span></div>
+                <div class="hud-item">LIVES: <span id="lives-display">❤️❤️❤️</span></div>
+            </div>
+            <div id="booth-view">
+                <!-- The view outside the booth -->
+                <div id="entrant-area">
+                    <img id="entrant-avatar" src="" alt="">
+                    <div id="entrant-body"></div> 
+                </div>
+                
+                <!-- Give Overlay (Moved inside booth view) -->
+                <div id="give-overlay">
+                    <img src="/assets/GiveIcon.png" alt="Give">
+                </div>
+                
+                <!-- Counter Ledge -->
+                <div id="counter-ledge"></div>
+
+                <!-- Shutter is now a DIV for CSS styling -->
+                <div id="shutter"></div>
+            </div>
+
+            <div id="desk-area">
+                <img src="/assets/Desk.png" id="desk-bg">
+                
+                <!-- Documents Area -->
+                <div id="documents-container">
+                    <div id="passport" class="document">
+                        <div class="document-inner">
+                            <div class="passport-header">PASSPORT</div>
+                            <img id="passport-photo" src="">
+                            <div class="passport-info">
+                                <div class="label">NAME</div>
+                                <div id="passport-name" class="value"></div>
+                                <div class="label">STEAM ID</div>
+                                <div id="passport-id" class="value"></div>
+                                <div class="label">LEVEL</div>
+                                <div id="passport-level" class="value"></div>
+                                <div class="label">STATUS</div>
+                                <div id="passport-status" class="value">Online</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Identity Record (Truth Source for Challenge Mode) -->
+                    <div id="identity-record" class="document hidden">
+                        <div class="document-inner">
+                            <div class="record-header">MINISTRY RECORD</div>
+                            <div class="record-info">
+                                <div class="label">NAME</div>
+                                <div id="record-name" class="value"></div>
+                                <div class="label">REAL LEVEL</div>
+                                <div id="record-level" class="value"></div>
+                                <div class="label">REAL STATUS</div>
+                                <div id="record-status" class="value"></div>
+                            </div>
+                            <div class="record-footer">OFFICIAL DATA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rulebook -->
+                <div id="rulebook" class="closed">
+                    <div class="cover">RULES</div>
+                    <div class="pages">
+                        <h3>DAILY INSTRUCTIONS</h3>
+                        <p id="daily-rule-text">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Citation Printer -->
+                <div id="citation-printer">
+                    <div id="citation-slot"></div>
+                    <div id="citation-paper">
+                        <div class="moa-header">M.O.A.</div>
+                        <div class="citation-title">CITATION</div>
+                        <div class="dotted-line">-----------------------</div>
+                        <div class="citation-body">
+                            <div class="label">PROTOCOL VIOLATED.</div>
+                            <div id="citation-reason" class="reason">POSSIBLE SMUGGLER</div>
+                        </div>
+                        <div class="dotted-line">-----------------------</div>
+                        <div class="citation-footer">
+                            <span id="citation-penalty">WARNING ISSUED<br>NO PENALTY</span>
+                        </div>
+                        <div class="stamp-mark-citation"></div>
+                    </div>
+                </div>
+
+                <!-- Tools -->
+                <div id="stamp-bar">
+                    <img src="/assets/StampBarTop.png" class="stamp-bar-segment">
+                    <div id="stamp-bar-mid">
+                        <div id="stamp-approve" class="stamp-device">
+                            <img src="/assets/StampTop.png" class="stamp-handle">
+                            <img src="/assets/StampBotApproved.png" class="stamp-base">
+                        </div>
+                        <div id="stamp-deny" class="stamp-device">
+                            <img src="/assets/StampTop.png" class="stamp-handle">
+                            <img src="/assets/StampBotDenied.png" class="stamp-base">
+                        </div>
+                    </div>
+                    <img src="/assets/StampBarBot.png" class="stamp-bar-segment">
+                </div>
+                
+                <div id="dialogue-box">
+                    <p id="dialogue-text">Next!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

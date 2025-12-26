@@ -1,0 +1,1032 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+:root {
+    --bg-color: #111;
+    --text-color: #eee;
+    --accent-red: #8b3f3f;
+    --accent-green: #4b692f;
+    --paper-color: #d4d0c8;
+    --ink-color: #333;
+}
+
+body {
+    margin: 0;
+    background-color: #000;
+    color: var(--text-color);
+    font-family: 'VT323', monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    /* CRITICAL: Make pixel art look crisp */
+    image-rendering: pixelated; 
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    cursor: url('/assets/CursorArrow.png'), auto;
+}
+
+/* CRT Scanline Effect */
+#scanlines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(255,255,255,0) 50%,
+        rgba(0,0,0,0.2) 50%,
+        rgba(0,0,0,0.2)
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+}
+
+#game-container {
+    width: 1200px;
+    height: 900px;
+    position: relative;
+    background-color: #222;
+    box-shadow: 0 0 50px rgba(0,0,0,0.8);
+    border: 2px solid #444;
+    overflow: hidden; /* Clip everything to the game box */
+}
+
+.screen {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* --- Login Screen --- */
+#login-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #1a1a1a;
+    /* We use a dark overlay to fade out the original title image if it's too busy */
+    background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/assets/Title.png');
+    background-size: cover;
+    background-position: center;
+    text-align: center;
+}
+
+/* Custom CSS Logo to replace/cover the original */
+#login-screen h1 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 4rem;
+    line-height: 1.2;
+    color: #e0e0e0;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    
+    /* 3D Block Effect */
+    text-shadow: 
+        4px 4px 0px #3d3d3d, 
+        8px 8px 0px #1a1a1a;
+    
+    background-color: rgba(0,0,0,0.8); /* Box behind text to hide original logo */
+    padding: 20px 40px;
+    border: 4px solid #555;
+    box-shadow: 0 0 20px rgba(0,0,0,0.8);
+}
+
+#login-screen p {
+    font-size: 1.5rem;
+    color: #aaa;
+    margin-bottom: 3rem;
+    text-shadow: 2px 2px 0 #000;
+    background-color: rgba(0,0,0,0.6);
+    padding: 5px 10px;
+}
+
+.button {
+    display: inline-block;
+    padding: 15px 30px;
+    background-color: #444;
+    color: #fff;
+    text-decoration: none;
+    font-family: 'VT323', monospace;
+    font-size: 2rem;
+    text-transform: uppercase;
+    border: 2px solid #777;
+    border-bottom: 6px solid #222;
+    border-right: 6px solid #222;
+    transition: all 0.1s;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #555;
+    transform: translate(2px, 2px);
+    border-bottom: 4px solid #222;
+    border-right: 4px solid #222;
+}
+
+.button:active {
+    transform: translate(6px, 6px);
+    border-bottom: 0;
+    border-right: 0;
+    background-color: #333;
+}
+
+/* --- Game Screen --- */
+#booth-view {
+    height: 50%;
+    position: relative;
+    background-color: #84889c; /* Fallback */
+    background-image: url('/assets/BoothWall.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+    overflow: hidden;
+    border-bottom: 8px solid #1a1a1a;
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+    z-index: 5; /* Lower z-index so desk items can be on top if needed, but check stacking */
+}
+
+/* Counter Ledge Element */
+#counter-ledge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: linear-gradient(to bottom, #2a2a2a, #1a1a1a);
+    border-top: 1px solid #444;
+    z-index: 5; /* Above entrant (1), below overlay (6) */
+}
+
+/* Glass Reflection */
+#booth-view::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100%;
+    background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.05), rgba(255,255,255,0));
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: 15;
+}
+
+#entrant-area {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 1; /* Lowest priority in booth, behind ledge */
+    transition: transform 1.5s cubic-bezier(0.45, 0, 0.55, 1); /* Walking animation */
+}
+
+#entrant-avatar {
+    width: 160px;
+    height: 160px;
+    border: 4px solid #111;
+    background-color: #000;
+    image-rendering: pixelated;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+#entrant-body {
+    width: 220px;
+    height: 200px;
+    background-color: #2a2a2a;
+    border-radius: 60px 60px 0 0;
+    margin-top: -10px;
+    z-index: -1;
+    box-shadow: inset 10px 0 0 rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+/* --- Outfits --- */
+
+/* Suit: Dark jacket, white shirt, red tie */
+#entrant-body.suit {
+    background-color: #1a1a1a;
+}
+#entrant-body.suit::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 30px solid transparent;
+    border-right: 30px solid transparent;
+    border-top: 80px solid #fff; /* Shirt */
+}
+#entrant-body.suit::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 60px;
+    background-color: #8b0000; /* Tie */
+    z-index: 1;
+}
+
+/* Hoodie: Grey with strings */
+#entrant-body.hoodie {
+    background-color: #444;
+}
+#entrant-body.hoodie::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 40px;
+    border-bottom: 2px solid #222;
+    border-radius: 50%;
+}
+#entrant-body.hoodie::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 60px;
+    border-left: 2px solid #ccc;
+    border-right: 2px solid #ccc;
+}
+
+/* Military: Green with medals */
+#entrant-body.military {
+    background-color: #4b5320;
+}
+#entrant-body.military::after {
+    content: '';
+    position: absolute;
+    top: 40px;
+    left: 30px;
+    width: 40px;
+    height: 10px;
+    background: linear-gradient(90deg, #f00, #fff, #00f);
+    box-shadow: 0 2px 0 #000;
+}
+#entrant-body.military::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px);
+}
+
+/* Coat: Brown trench coat */
+#entrant-body.coat {
+    background-color: #5d4037;
+    border-left: 10px solid #3e2723;
+    border-right: 10px solid #3e2723;
+}
+#entrant-body.coat::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 100%;
+    background-color: #3e2723;
+}
+
+/* Shirt: Simple colored t-shirt */
+#entrant-body.shirt {
+    background-color: #3f51b5;
+}
+#entrant-body.shirt::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 20px;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 0 0 50% 50%;
+}
+
+/* Remove the old image overlay */
+#outer-booth-overlay {
+    display: none;
+}
+
+#shutter {
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition: top 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 10;
+    /* CSS Generated Shutter */
+    background: repeating-linear-gradient(
+        180deg,
+        #3a3a3a,
+        #3a3a3a 40px,
+        #2a2a2a 40px,
+        #2a2a2a 42px
+    );
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    border-bottom: 10px solid #1a1a1a;
+}
+
+#shutter::after {
+    content: 'MINISTRY OF ADMISSION';
+    position: absolute;
+    bottom: 50px;
+    width: 100%;
+    text-align: center;
+    color: #555;
+    font-size: 3rem;
+    font-weight: bold;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.1);
+    letter-spacing: 5px;
+}
+
+#shutter.closed {
+    top: 0;
+}
+
+#desk-area {
+    height: 50%;
+    position: relative;
+    background-color: #4a4a4a;
+    overflow: visible; /* Allow passport to be handed back up */
+    /* Solid desk color, no grid */
+    box-shadow: inset 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 30; /* Higher than booth-view (5) and shutter (10) to ensure passport is on top */
+}
+
+#desk-bg {
+    display: none; /* Hide the image asset */
+}
+
+#give-overlay {
+    position: absolute;
+    bottom: 20px; /* Sit on the ledge inside the booth view */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 6; /* Above ledge (5), below shutter (10) */
+    
+    /* Visual styling for the "slot" */
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px dashed #666;
+    border-radius: 10px;
+}
+
+#give-overlay.visible {
+    opacity: 1;
+}
+
+#give-overlay img {
+    width: 60px;
+    image-rendering: pixelated;
+    opacity: 0.8;
+}
+
+/* Documents */
+#documents-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.document {
+    pointer-events: auto;
+    width: 280px;
+    height: 400px;
+    background-color: #5c6b58; /* Greenish passport cover */
+    border: 2px solid #2f3a2c;
+    position: absolute;
+    top: 40px;
+    left: 120px;
+    box-shadow: 5px 8px 0px rgba(0,0,0,0.3);
+    padding: 0;
+    z-index: 100; /* Ensure it sits above desk elements and dialogue box */
+    color: #eee;
+    font-family: 'VT323', monospace;
+    cursor: url('/assets/CursorHand.png'), pointer;
+    transform: rotate(-2deg);
+    /* Removed transition for smooth dragging */
+    display: none; /* Hidden by default until handed over */
+    flex-direction: column;
+    user-select: none; /* Prevent text selection while dragging */
+}
+
+.document:active {
+    cursor: url('/assets/CursorHand.png'), grabbing;
+    z-index: 1000 !important; /* Always on top when dragging */
+    box-shadow: 10px 15px 5px rgba(0,0,0,0.4);
+    transform: scale(1.02) rotate(0deg);
+}
+
+.document-inner {
+    margin: 10px;
+    background-color: #e6e2d8; /* Paper inside */
+    flex: 1;
+    padding: 15px;
+    color: #222;
+    border: 1px solid #444;
+    position: relative;
+    overflow: hidden; /* Clip stamps */
+}
+
+/* Stamp Marks */
+.stamp-mark {
+    position: absolute;
+    width: 140px;
+    height: 60px;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    z-index: 10;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.9;
+    /* Hide text content as we use images now */
+    color: transparent; 
+    border: none;
+    padding: 0;
+    font-size: 0;
+}
+
+.stamp-mark.approve {
+    background-image: url('/assets/InkApproved.png');
+}
+
+.stamp-mark.deny {
+    background-image: url('/assets/InkDenied.png');
+}
+
+/* Stamp Bar Container */
+#stamp-bar {
+    position: absolute;
+    right: -200px; /* Partially hidden */
+    top: 100px;
+    width: 260px; /* Wider for side-by-side */
+    background: none;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: right 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    z-index: 50;
+}
+
+#stamp-bar:hover, #stamp-bar.open {
+    right: 20px;
+}
+
+.stamp-bar-segment {
+    display: block;
+    width: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+#stamp-bar-mid {
+    /* Removed repeating background image */
+    background-color: #3b3b3b; /* Metal color */
+    width: 100%;
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: row; /* Side by side */
+    justify-content: center;
+    gap: 20px;
+    align-items: flex-end;
+    border-left: 4px solid #222;
+    border-right: 4px solid #222;
+    position: relative;
+}
+
+/* The text plate at the bottom of the mid section */
+#stamp-bar-mid::after {
+    content: '';
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40px; /* Approximate height of the text strip */
+    background-image: url('/assets/StampBarMid.png');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    pointer-events: none;
+}
+
+.stamp-device {
+    width: auto;
+    height: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: none;
+    overflow: visible;
+    margin-bottom: 30px; /* Space for the text plate */
+    z-index: 5;
+}
+
+.stamp-device:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.stamp-handle {
+    width: auto; /* Natural size */
+    margin-bottom: -14px; /* Tweak overlap */
+    z-index: 2;
+    position: relative;
+}
+
+.stamp-base {
+    width: auto; /* Natural size */
+    z-index: 1;
+}
+
+/* Active state for the tool in the bar (when picked up) */
+.stamp-device.active {
+    opacity: 0.3; /* Ghosted to show it's in hand but clickable */
+    pointer-events: auto; /* Allow clicking to put it back */
+    filter: grayscale(100%);
+}
+
+.passport-header {
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.5rem; /* Reduced from 1.8rem */
+    border-bottom: 4px double #444;
+    margin-bottom: 10px; /* Reduced from 20px */
+    padding-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #222;
+}
+
+#passport-photo {
+    width: 100px; /* Reduced from 110px */
+    height: 100px;
+    background-color: #aaa;
+    display: block;
+    margin: 0 auto 10px; /* Reduced from 20px */
+    border: 2px solid #222;
+    filter: grayscale(100%) contrast(1.2) brightness(1.1);
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+}
+
+.passport-info {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px; /* Reduced from 8px */
+}
+
+.passport-info .label {
+    font-size: 0.8rem; /* Slightly smaller */
+    color: #666;
+    text-transform: uppercase;
+    margin-bottom: -4px;
+    font-weight: bold;
+}
+
+.passport-info .value {
+    font-weight: bold;
+    font-size: 1.1rem; /* Slightly smaller */
+    color: #111;
+    border-bottom: 1px solid #888;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: 'Courier New', Courier, monospace;
+    padding-bottom: 2px;
+}
+
+/* Rulebook */
+#rulebook {
+    position: absolute;
+    bottom: 80px;
+    left: 20px;
+    width: 120px;
+    height: 160px;
+    background: linear-gradient(135deg, #8b3f3f, #602020); /* Leather gradient */
+    border: 2px solid #4a1f1f;
+    /* Gold inset border */
+    box-shadow: 
+        inset 0 0 0 4px #602020,
+        inset 0 0 0 6px #d4af37,
+        5px 5px 10px rgba(0,0,0,0.5);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 40; /* On top of desk */
+    transform-origin: bottom left;
+    border-radius: 2px 6px 6px 2px; /* Book shape */
+    
+    /* Flex to center the cover design */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#rulebook:hover {
+    transform: scale(1.05) rotate(-2deg);
+    box-shadow: 
+        inset 0 0 0 4px #602020,
+        inset 0 0 0 6px #d4af37,
+        8px 8px 15px rgba(0,0,0,0.6);
+}
+
+#rulebook.open {
+    width: 300px;
+    height: 200px;
+    background: #f0e6d2; /* Paper color */
+    /* Binding shadow in middle */
+    background-image: linear-gradient(to right, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 5%, rgba(0,0,0,0) 95%, rgba(0,0,0,0.1) 100%);
+    border: 4px solid #8b3f3f;
+    bottom: 100px;
+    left: 100px;
+    transform: rotate(0);
+    cursor: default;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    border-radius: 2px;
+    
+    /* Reset flex for open state content */
+    display: block;
+}
+
+#rulebook .cover {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 70%;
+    height: 80%;
+    color: #d4af37; /* Gold text */
+    text-shadow: 1px 1px 0 #331010;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1rem;
+    text-align: center;
+    border: 2px solid #d4af37; /* Gold border */
+    background-color: rgba(0,0,0,0.2); /* Darken center */
+    box-sizing: border-box;
+}
+
+#rulebook.open .cover {
+    display: none;
+}
+
+#rulebook .pages {
+    display: none;
+    padding: 20px;
+    font-family: 'VT323', monospace;
+    color: #333;
+}
+
+#rulebook.open .pages {
+    display: block;
+}
+
+#rulebook h3 {
+    margin-top: 0;
+    border-bottom: 2px solid #8b3f3f;
+    padding-bottom: 5px;
+    text-align: center;
+}
+
+#rulebook p {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+/* Stamp Bar */
+/* Removed old #stamp-bar styles as they are redefined above */
+
+/* Dialogue Box */
+#dialogue-box {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #111;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    border-top: 4px solid #333;
+    letter-spacing: 1px;
+    font-family: 'VT323', monospace;
+}
+
+/* --- Citation Printer --- */
+#citation-printer {
+    position: absolute;
+    bottom: 0; /* Bottom of desk */
+    right: 20px;
+    width: 240px;
+    height: 20px; /* Just the slot height */
+    z-index: 60; /* High z-index */
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+#citation-slot {
+    width: 220px;
+    height: 15px;
+    background-color: #1a1a1a;
+    border-top: 2px solid #333;
+    border-radius: 5px 5px 0 0;
+    z-index: 61; /* Above paper */
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.5);
+}
+
+#citation-paper {
+    position: absolute;
+    bottom: -350px; /* Hidden below desk */
+    width: 200px;
+    height: 280px;
+    background-color: #c4b4b4; /* Dull grey-pink */
+    background-image: 
+        linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: #222;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    padding: 20px 15px;
+    box-sizing: border-box;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    text-align: center;
+    transition: bottom 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Mechanical slide */
+    z-index: 59; /* Below slot */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.85rem;
+    border: 1px solid #999;
+}
+
+#citation-paper.printing {
+    bottom: 15px; /* Slide up */
+}
+
+.moa-header {
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+    border-bottom: 2px solid #222;
+    width: 100%;
+    padding-bottom: 2px;
+}
+
+.citation-title {
+    font-size: 1.4rem;
+    margin-bottom: 5px;
+    background-color: #222;
+    color: #c4b4b4;
+    width: 100%;
+    padding: 2px 0;
+}
+
+
+.dotted-line {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #444;
+    margin: 5px 0;
+    font-weight: normal;
+}
+
+.citation-body {
+    width: 100%;
+    text-align: left;
+    margin: 10px 0;
+}
+
+.citation-body .label {
+    font-size: 0.8rem;
+    color: #444;
+    margin-bottom: 5px;
+}
+
+.citation-body .reason {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    padding-left: 10px;
+    border-left: 3px solid #8b3f3f;
+}
+
+.citation-footer {
+    margin-top: auto;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    border: 2px solid #222;
+    padding: 5px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.stamp-mark-citation {
+    position: absolute;
+    bottom: 60px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background-image: url('/assets/StampBotDenied.png'); /* Reuse deny stamp asset or similar */
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.2;
+    transform: rotate(-15deg);
+    pointer-events: none;
+}
+
+/* --- Main Menu & Game Over --- */
+#main-menu, #game-over-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #1a1a1a;
+    border: 4px solid #333;
+    z-index: 100;
+}
+
+.menu-options {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+}
+
+.menu-btn {
+    background-color: #4b692f;
+    color: #fff;
+    border: 4px solid #2a3d1a;
+    padding: 15px 30px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    width: 300px;
+    text-align: center;
+    transition: transform 0.1s;
+}
+
+.menu-btn:hover {
+    transform: scale(1.05);
+    background-color: #5d823a;
+}
+
+.menu-btn:active {
+    transform: scale(0.95);
+}
+
+.mode-desc {
+    color: #aaa;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    text-align: center;
+    max-width: 400px;
+}
+
+#final-score {
+    font-size: 2rem;
+    color: #0f0;
+    margin: 20px 0;
+    font-family: 'Press Start 2P', cursive;
+}
+
+/* --- HUD --- */
+#hud-bar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 40px;
+    background-color: rgba(0, 0, 0, 0.8);
+    padding: 10px 20px;
+    border: 2px solid #555;
+    border-radius: 5px;
+    z-index: 50;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.8rem;
+    color: #fff;
+}
+
+#hud-bar.hidden {
+    display: none;
+}
+
+.hud-item span {
+    color: #0f0;
+    margin-left: 10px;
+}
+
+/* --- Identity Record (Truth Source) --- */
+#identity-record {
+    width: 280px;
+    height: 380px;
+    background-color: #e0e0e0; /* Light grey/blueish */
+    border: 1px solid #999;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    position: absolute;
+    top: 50px;
+    right: 20px; /* Positioned to the right of passport */
+    transform: rotate(2deg);
+    transition: top 0.5s;
+    z-index: 15;
+}
+
+#identity-record .document-inner {
+    padding: 20px;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #557;
+}
+
+#identity-record .record-header {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.8rem;
+    text-align: center;
+    margin-bottom: 20px;
+    color: #335;
+    border-bottom: 2px solid #335;
+    padding-bottom: 10px;
+}
+
+#identity-record .record-info {
+    flex-grow: 1;
+    font-size: 1.2rem;
+    color: #000;
+}
+
+#identity-record .label {
+    font-weight: bold;
+    color: #557;
+    font-size: 0.9rem;
+    margin-top: 10px;
+}
+
+#identity-record .value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    border-bottom: 1px dashed #999;
+    padding-bottom: 2px;
+}
+
+#identity-record .record-footer {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #777;
+    margin-top: auto;
+    border-top: 1px solid #ccc;
+    padding-top: 5px;
+}
+
